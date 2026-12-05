@@ -1,155 +1,83 @@
 # mas-router-method
 
-A native-agent product for TikTok brand content. Give it a viral reference video
-and a brand. It returns a **Recipe**: a cloneable abstraction of that video,
-re-skinned for the brand, structured enough for a shooter to act on.
+给一条爆款视频 + 一个品牌，产出一条"拍摄师拿到就能拍"的 **Recipe**。
 
-The same runtime powers two surfaces. A Feishu bot does the work where users
-already are. A workbench supervises it. Over time the repo grew a second agent,
-Main, and a static documentation site for the method itself.
+这是一个原生 Agent 产品：把参考视频拆解成结构（钩子、分镜、口播、音频、排除项），
+再按品牌重新贴皮。发一条 TikTok 链接到飞书群，机器人跑完返回一张可拍的卡片。
 
-## What the system does
+## 这个项目做什么
 
-**Recipe agent.** `packages/core` runs one agent loop: model call, step recording,
-budget enforcement, cancellation, and cost accounting. It calls MCP tools built
-against ports, not clients, so production stores and eval fakes share one
-tool contract. `packages/shared` defines every domain object once with Zod and
-validates model output at the persistence boundary. SQLite and VOD adapters live
-in `packages/core/src/adapters`. Four seed brands ship in
-`packages/core/src/seed/brands.ts`.
+产品逻辑只有四步：**参考视频 → 拆解成结构 → 换品牌皮 → 可拍**。
+"可拍"的意思是：一个拍摄师拿着输出，不需要再问任何问题就能开机。
 
-**Main, the capability-graph consultant.** `apps/bot-gateway` hosts Main, which
-answers data-product and Agent Native builder questions in Feishu groups.
-`packages/consult` holds the graph (20 capability nodes, 15 problem routes), a
-portable knowledge bundle, BM25 retrieval, and a grounded answer composer that
-returns conclusion, location, evidence, next actions, and boundaries. It handles
-false premises, conflict and authority questions, and follow-ups. Optional
-Anthropic or OpenAI synthesis is controlled by `MAIN_AGENT_LLM`.
+同一个底座上跑着两条产品线，都在飞书群里用：
 
-**Feishu gateway.** `apps/bot-gateway` accepts events over a WebSocket long
-connection (the default, no public URL) or an HTTP webhook at `POST /events`.
-It verifies signatures, normalises events, deduplicates by message id, queues
-per chat, matches @-mentions by bot open_id, falls back from reply to send, and
-persists thread sessions in SQLite. CLIs cover doctor, configure, authorize,
-simulate, replay, telemetry, and real-eval. With `RECIPE_AGENT_ENABLED=true`,
-messages with a TikTok URL route to the Recipe runtime, which acknowledges first
-and delivers an interactive card plus full text when the run finishes.
+- **Recipe 助手** —— 群里发一条 TikTok 链接，机器人先回"收到"，几分钟后发回一张
+  结构化卡片（标题、钩子、分镜、成本）加全文，草稿同时落库供运营审阅。
+- **Main 顾问** —— @Main 提一个数据产品或 Agent 方法问题，它按固定契约回答：
+  【结论】【定位】【下一步】【证据】，每句话都能溯源到仓库里的文档。
 
-**Workbench.** `apps/workbench` is a Next.js App Router surface with Feishu
-OAuth. It resolves sessions and serves a placeholder page. Recipe review, run
-inspection, brand guardrail editing, and eval score visibility are specified but
-not built. See `docs/roadmap.md`.
+## 效果示例
 
-**Evals.** `packages/evals` holds a 14-case Recipe harness with deterministic
-rules and an LLM rubric judge (`EVAL_RUBRIC=on`). A judge outage is a skip, never
-a pass. The committed baseline at `packages/evals/baselines/current.json` is a
-real-model run with every rubric dimension scored: 14 cases, 14 pass, zero
-guardrail failures, about $3.92 (2026-12-05, `group/auto-deepseek-v4-1-flash`
-through the local gateway; see the run recipe in `docs/evals/recipe-quality.md`).
-Main has a separate 150-case
-dataset in `packages/consult/data/eval/main-agent-cases.json` with its own
-deterministic rubric and an optional LLM judge. Do not mix the two denominators.
-`pnpm test` never calls a model. Eval runs cost money and are a separate command.
+下面是一条真实运行的产物（2026-11-07，真实公开 TikTok 视频，证据存档
+`work/evidence/E-019-recipe-happy-path-live.md`）：
 
-**Method site and process.** `docs/site` is a static site of 32 HTML pages: an
-architecture atlas, a failure atlas, a prompt library, a skill catalogue, a
-capability graph, and the six-stage data-product method. The repo vendors its
-engineering process into `.claude/skills/`. Start with `/native-agent-dev`, which
-routes through clarify, spec, tickets, build, eval, and release. `/anb` is a
-separate six-stage flow for non-technical product builders.
+> **Recipe：3-step morning routine — problem-agitation hook（CeraVe 参考，Halcyon 品牌版）**
+>
+> **钩子（3 秒，problem-agitation）**：If your morning routine needs a to-do list, it's too long.
+>
+> 5 个分镜，每个带口播稿与拍摄画面说明；
+> 音频方向：TikTok 商业曲库的低音量器乐垫 [platform-library]；
+> 溯源：参考 `ref_d9c9…`，抽象距离 0.40（借结构、不搬表层）；
+> 自检：品牌声音匹配 0.85，钩子力度 0.8，无未证实声明。
 
-## Status
+Main 顾问的回答则是另一种形态——每条都带四段固定结构：
+【结论】直接回答 → 【定位】出处文件与章节 → 【下一步】可执行动作 → 【边界】它不能替你做什么。
 
-The runtime, schemas, both Feishu transports, Main, and the Recipe eval baseline
-work. Two things are deliberately unfinished:
+## 系统怎么运转
 
-- The workbench is a placeholder. Its review UI is a later milestone.
-- A real Feishu Recipe run is not yet verified end to end. The wiring is behind
-  `RECIPE_AGENT_ENABLED` and locally covered end to end by
-  `recipe-delivery.e2e.test.ts`; what remains is a person sending a TikTok link
-  in a real group.
-
-See `CLAUDE.md` for the architecture and constraints, `docs/roadmap.md` for the
-risk-ordered milestones, and `GLOSSARY.md` for the vocabulary.
-
-## Repository layout
-
-```
-apps/workbench      Next.js operator surface (session resolution, placeholder page)
-apps/bot-gateway    Feishu gateway, Main agent, optional Recipe agent
-packages/core       agent runtime, tool contracts, ports, SQLite and VOD adapters
-packages/shared     Zod schemas, the only place a domain type is defined
-packages/consult    capability graph, retrieval, grounded answer composer
-packages/feishu     signature verification, decryption, event normalisation
-packages/evals      eval harness, deterministic rules, rubric judge, baseline
-scripts/            site generators, Feishu helpers, audit and padding checks
-tools/              daily-report and padding-repair utilities
-docs/               thesis, ADRs, eval design, product docs, roadmap, site
-reports/            generated daily reports and audits
+```mermaid
+flowchart LR
+    U["用户（飞书群）"] -->|"发链接 / @提问"| GW["飞书网关<br/>签名验证 · 去重 · 排队"]
+    GW -->|"含 TikTok 链接"| RA["Recipe Agent<br/>拆视频 → 生成结构"]
+    GW -->|"纯文字问题"| MA["Main 顾问<br/>能力图谱检索"]
+    RA --> V["视频分析服务<br/>(VOD)"]
+    RA --> S[(存储<br/>SQLite)]
+    MA --> K["知识库<br/>(仓库文档)"]
+    RA -->|卡片+全文| U
+    MA -->|结论·定位·下一步·证据| U
+    RA -.-> EV["评测集<br/>14 案例 + 判卷器"]
+    MA -.-> EV2["评测集<br/>150 案例"]
 ```
 
-The dependency direction is one way. Both apps and `packages/evals` depend on
-`packages/core`, which depends on `packages/shared` and `packages/feishu`.
-`packages/shared` imports nothing from this repo.
+两个 agent 共用一个底座（`packages/core` 的单循环运行时）：预算控制、步骤记录、
+工具调用这些"Agent 产品必须做对的事"只写一遍，两条产品线共用。工具对接的是
+接口而不是具体实现，所以评测时可以换成假仓库，工具契约完全不变——这就是行为
+可以被测试的原因。
 
-## Requirements and setup
+## 现在能用到什么程度
 
-Use Node 22 or newer and pnpm 12.15.0. The repo pins TypeScript 5.9.3.
+- ✅ **已可用**：飞书双通道（长连接 + webhook）、Main 顾问、Recipe 全链路
+  （含真实视频的一次端到端实跑）、评测基线（14/14 通过，判分维度全覆盖，零护栏失败）
+- 🔨 **进行中**：Recipe 的真实群验收——链路每一跳都已验证，只差真人在飞书群里
+  发一条 TikTok 链接走完最后一环
+- 📋 **规划中**：运营工作台界面（审核队列、运行检查、品牌护栏编辑）
+
+## 快速开始
 
 ```bash
 pnpm install
-cp .env.example .env
-pnpm typecheck
-pnpm test
+cp .env.example .env    # 至少填 ANTHROPIC_API_KEY
+pnpm --filter @mas/bot-gateway dev
 ```
 
-Fill `ANTHROPIC_API_KEY` to run either agent. Unit tests and typechecks do not
-need it. `.env.example` documents every flag: Feishu credentials, the event
-mode, the Main agent allow-lists, LLM and judge providers, session databases,
-and the run cost ceiling.
+单元测试与类型检查不需要模型 key；评测跑真模型、花钱，是单独的命令。
+完整的环境变量说明与本地网关配置见 `docs/evals/recipe-quality.md`。
 
-## Commands
+## 想深入了解
 
-```bash
-pnpm dev                 # turbo: every package that defines dev
-pnpm typecheck           # tsc --noEmit across the workspace
-pnpm test                # vitest, no model calls
-pnpm lint                # turbo run lint (currently runs nothing)
-pnpm format              # prettier --write .
-pnpm check:padded        # guard against the host write-tool page-padding defect
-pnpm check:flow          # machine-checkable flow gates
-pnpm --filter @mas/core test
-pnpm --filter @mas/evals eval            # real model, costs money
-```
-
-Main-specific commands:
-
-```bash
-pnpm main:check          # read-only doctor: token, bot, scopes, sample answer
-pnpm main:dev            # long-connection gateway
-pnpm main:simulate       # local event -> queue -> agent -> reply
-pnpm main:knowledge      # rebuild packages/consult/data/sources.json
-```
-
-For first-time Feishu setup, run `python3 scripts/feishu-onboard.py`, open the
-printed link in Feishu, and confirm. The script sets the event subscription to
-long-connection mode and adds `im.message.receive_v1`.
-
-## Development process
-
-The eval set is the spec. A spec without eval cases is a wish, and every later
-argument about quality becomes an opinion. When agent behaviour changes, fix in
-this order: eval, data, tool, prompt. `pnpm test` verifies your code. An eval run
-verifies the agent's judgement. A ticket is done only when both pass.
-
-Vendored skills and their provenance are in `.claude/skills/VENDOR.md`. The
-issue tracker is local Markdown under `.scratch/<feature>/`. Domain terms live in
-one `GLOSSARY.md`; decisions live in `docs/adr/`.
-
-## Further reading
-
-- `docs/product/thesis.md` — the bet behind the product
-- `docs/roadmap.md` — milestones ordered by risk
-- `docs/product/main-agent-capability-graph.md` — Main's graph and acceptance
-- `docs/evals/recipe-quality.md` — the Recipe rubric design
-- `CLAUDE.md` — SDK configuration choices that must not be "helpfully" changed
+- [方法网站](docs/site/index.html) —— 六阶段方法、架构图鉴、提示词库（32 页）
+- [产品论点](docs/product/thesis.md) —— 这个产品赌的是什么
+- [评测设计](docs/evals/recipe-quality.md) —— "好 Recipe" 的判据，含真模型运行配方
+- [术语表](GLOSSARY.md) —— 领域词汇在这里统一定义
+- [CLAUDE.md](CLAUDE.md) —— 架构约束与命令参考（面向贡献者）
