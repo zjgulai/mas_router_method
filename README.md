@@ -43,8 +43,10 @@ not built. See `docs/roadmap.md`.
 **Evals.** `packages/evals` holds a 14-case Recipe harness with deterministic
 rules and an LLM rubric judge (`EVAL_RUBRIC=on`). A judge outage is a skip, never
 a pass. The committed baseline at `packages/evals/baselines/current.json` is a
-real-model run: 14 cases, 14 pass, zero guardrail failures, about $4.84
-(2026-11-02, `opus/claude-opus-4-8:max[1m]`). Main has a separate 150-case
+real-model run with every rubric dimension scored: 14 cases, 14 pass, zero
+guardrail failures, about $3.92 (2026-12-05, `group/auto-deepseek-v4-1-flash`
+through the local gateway; see the run recipe in `docs/evals/recipe-quality.md`).
+Main has a separate 150-case
 dataset in `packages/consult/data/eval/main-agent-cases.json` with its own
 deterministic rubric and an optional LLM judge. Do not mix the two denominators.
 `pnpm test` never calls a model. Eval runs cost money and are a separate command.
@@ -59,12 +61,13 @@ separate six-stage flow for non-technical product builders.
 ## Status
 
 The runtime, schemas, both Feishu transports, Main, and the Recipe eval baseline
-work. Three things are deliberately unfinished:
+work. Two things are deliberately unfinished:
 
 - The workbench is a placeholder. Its review UI is a later milestone.
 - A real Feishu Recipe run is not yet verified end to end. The wiring is behind
-  `RECIPE_AGENT_ENABLED` and unit-tested.
-- LLM rubric judging needs an API key. The default deterministic path is free.
+  `RECIPE_AGENT_ENABLED` and locally covered end to end by
+  `recipe-delivery.e2e.test.ts`; what remains is a person sending a TikTok link
+  in a real group.
 
 See `CLAUDE.md` for the architecture and constraints, `docs/roadmap.md` for the
 risk-ordered milestones, and `GLOSSARY.md` for the vocabulary.

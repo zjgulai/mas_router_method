@@ -150,26 +150,36 @@ with the local magpie gateway at `127.0.0.1:3425`:
 cd packages/evals
 export ANTHROPIC_BASE_URL=http://127.0.0.1:3425
 export ANTHROPIC_API_KEY=<magpie token>       # the short token in .env, not an Anthropic key
-export AGENT_MODEL=group/auto-hy4
+export AGENT_MODEL=group/auto-deepseek-v4-1-flash
 export EVAL_RUBRIC=on
 export EVAL_RUBRIC_MODEL=vod/gpt-4o
 ./node_modules/.bin/tsx src/run-evals.ts --all --rubric --label my-run
 ```
 
-Three constraints that are easy to miss:
+Constraints that are easy to miss:
 
-- The main model and the judge must be different models. `group/auto-hy4` is a
-  reasoning model and returns only a `thinking` block for short judge prompts, so
-  `parseScore` sees no JSON and the dimension becomes a skip. `vod/gpt-4o`,
-  `vod/deepseek-v4.1-flash`, and `group/auto-deepseek-v4-1-flash` return clean JSON.
-  The older `opus/claude-opus-4-8:max[1m]` id from the 2026-10 baseline is no
-  longer served by the gateway.
+- Model choice is a quality trade-off, measured on 2026-12-05. `group/auto-hy4`
+  (reasoning) needs one to five minutes per case, so a 14-case full run exceeded
+  a 20-minute limit and was killed with nothing written. `vod/gpt-4o` is fast
+  (about 17 seconds a case) but failed 4 of 14 cases by not saving a recipe at
+  all. `group/auto-deepseek-v4-1-flash` is the verified full-suite choice: about
+  30 seconds a case, 14/14 pass with the rubric scored, $3.92 total. The older
+  `opus/claude-opus-4-8:max[1m]` id from the 2026-10 baseline is no longer
+  served by the gateway.
+- The judge must return JSON. Reasoning models emit only a `thinking` block for
+  short judge prompts, so `parseScore` sees no JSON and the dimension becomes a
+  skip. `vod/gpt-4o`, `vod/deepseek-v4.1-flash`, and
+  `group/auto-deepseek-v4-1-flash` return clean JSON.
 - `EVAL_RUBRIC=on` alone is not enough. Pass `--rubric` to `run-evals.ts` too;
   the flag turns on the judging pass, the env var supplies the judge credentials.
 - `pnpm` is not on this host's non-interactive PATH, and `tsx --env-file` is
   swallowed by the shim chain. Export the variables in the shell instead of
   relying on `.env` loading. Do not commit a generated `pnpm-lock.yaml` change
   from the pnpm shim; it only adds `@pnpm/exe` and is unrelated to the run.
+- `--all --rubric` runs 14 cases serially and the CLI prints only at the end.
+  Verify the credentials and judge first with
+  `--case baseline-beauty --rubric` before committing to a full run.
+  `run-agent.ts` sets no per-case timeout, so one slow case stalls the whole suite.
 
 A run is credible only when the rubric dimensions are actually scored. Check
 `packages/evals/runs/<latest>.json`: a `skipped` entry with `fast mode` or

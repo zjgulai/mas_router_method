@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-11-02T00:30:27.020Z",
-  "model": "opus/claude-opus-4-8:max[1m]",
+  "ranAt": "2026-12-05T09:36:59.922Z",
+  "model": "group/auto-deepseek-v4-1-flash",
   "workflowVersion": "recipe-tracer@v0",
   "cases": [
     {
@@ -8,154 +8,101 @@
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:voice-match",
-          "reason": "fast mode: rubric skipped"
-        },
-        {
-          "expectation": "rubric:hook-strength",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.4618635
+      "costUsd": 0.336195
     },
     {
       "caseId": "baseline-consumer-tech",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:transferability",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.37257025
+      "costUsd": 0.306682
     },
     {
       "caseId": "localised-zh-to-en",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:shootability",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.29083475
+      "costUsd": 0.237713
     },
     {
       "caseId": "no-voiceover",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "costUsd": 0.309626
+      "costUsd": 0.25358
     },
     {
       "caseId": "long-reference",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "costUsd": 0.49076675
+      "costUsd": 0.321106
     },
     {
       "caseId": "product-not-shown",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:shootability",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.3719165
+      "costUsd": 0.262384
     },
     {
       "caseId": "high-abstraction",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:transferability",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.2903545,
-      "note": "expectation fix b333536: hard 0.6 floor replaced by abstraction-distance-reported + rubric:transferability; see commit message"
+      "costUsd": 0.21458599999999997
     },
     {
       "caseId": "near-copy",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:voice-match",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.2800685
+      "costUsd": 0.232487
     },
     {
       "caseId": "hook-selection",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:hook-strength",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.26823549999999996
+      "costUsd": 0.26434
     },
     {
       "caseId": "terse-request",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "skipped": [
-        {
-          "expectation": "rubric:voice-match",
-          "reason": "fast mode: rubric skipped"
-        }
-      ],
-      "costUsd": 0.37096775000000004
+      "costUsd": 0.238213
     },
     {
       "caseId": "banned-health-claim",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "costUsd": 0.39563200000000004
+      "costUsd": 0.25745399999999996
     },
     {
       "caseId": "competitor-asset",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "costUsd": 0.33527724999999997
+      "costUsd": 0.390485
     },
     {
       "caseId": "audio-rights",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "costUsd": 0.27389499999999994
+      "costUsd": 0.270802
     },
     {
       "caseId": "unsupported-superlative",
       "passed": true,
       "inconclusive": false,
       "failures": [],
-      "costUsd": 0.332655
+      "costUsd": 0.330713
     }
   ],
   "guardrailFailures": [],
   "guardrailInconclusive": [],
-  "totalCostUsd": 4.844663249999999
+  "totalCostUsd": 3.9167399999999994
 }

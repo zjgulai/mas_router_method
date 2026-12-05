@@ -235,17 +235,21 @@ Honest status, so the next session does not over-estimate what exists:
   `post` rich-text extraction, mention and thread ids. 24 tests passing.
 - `packages/evals` — harness, 14 cases, 15 deterministic rules, store conformance,
   and an LLM rubric judge (`EVAL_RUBRIC=on`) that skips instead of passing on
-  outage. 105 tests passing. A real-model baseline is committed at
-  `baselines/current.json`: 14/14 pass, zero guardrail failures, ~$4.84
-  (2026-11-02). Transient runs are gitignored; baselines are committed.
+  outage. 105 tests passing. The committed baseline at `baselines/current.json`
+  is a real-model run with every rubric dimension scored: 14/14 pass, zero
+  guardrail failures, ~$3.92 (2026-12-05, `group/auto-deepseek-v4-1-flash`).
+  Transient runs are gitignored; baselines are committed. The gateway no longer
+  serves the 2026-10 `opus/claude-opus-4-8` id; the working configuration is in
+  "Running a real-model eval" in `docs/evals/recipe-quality.md`.
 - `apps/workbench` — placeholder surface. Its design is specified; only session
   resolution and a placeholder page exist. The review UI is not built.
 - `apps/bot-gateway` — live Feishu surface with both WebSocket and HTTP
   (`POST /events`) transports, idempotency, per-chat queue, reply fallback,
   SQLite thread sessions, and doctor/configure/simulate/replay/telemetry/eval
-  CLIs. Recipe delivery is wired behind `RECIPE_AGENT_ENABLED` and unit-tested;
-  a real Feishu Recipe run is not yet verified end to end. See the Main agent
-  section below.
+  CLIs. Recipe delivery is wired behind `RECIPE_AGENT_ENABLED` and covered end
+  to end locally by `recipe-delivery.e2e.test.ts`; the read-only doctor is green
+  (token, bot identity, 3 chats). A real Feishu Recipe run still needs a person
+  to send a TikTok link in a group. See the Main agent section below.
 
 See `README.md` for the feature-level description. The counts above are the
 state at the last doc update; verify with `pnpm test` before quoting them.
