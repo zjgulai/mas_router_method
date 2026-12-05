@@ -1,7 +1,7 @@
 # P2: Feishu recipe delivery — spec
 
 **日期**：2026-11-02
-**状态**：待评审
+**状态**：接线已完成（2026-11-05），默认由 `RECIPE_AGENT_ENABLED=false` 关闭；真实飞书 Recipe 跑通仍待验证
 **缺口**：recipe agent 的产物（Recipe）没有任何到达用户的通道。bot-gateway 只接 `@mas/consult` 的 Main agent；`createRuntime`（recipe agent）在两个 app 里都没有被调用。CLAUDE.md 承诺的「Feishu surface 是实际工作发生的地方」对 recipe agent 不成立。
 
 ## 目标

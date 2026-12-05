@@ -22,7 +22,7 @@
 - 01: fixture data 修正（silent audio.source + zh line）— done
 - 02: prompt 两条指令 + tool description 明确化 — done
 - 03: 4 案例真模型复验 — done（round2 4/4 PASS）
-- 04: 结果归档 + commit — done；基线刷新待批
+- 04: 结果归档 + commit — done；基线刷新已落盘 `packages/evals/baselines/current.json`（2026-11-02，14/14 PASS）
 
 ## 验证
 

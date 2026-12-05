@@ -231,18 +231,28 @@ Honest status, so the next session does not over-estimate what exists:
 - `packages/shared` — complete schemas, typechecked, exported.
 - `packages/core` — runtime, tool contracts, SQLite + vod adapters, the four seed
   brands, and the store contract suite. 32 unit tests passing.
-- `packages/feishu` — signature verification, decryption, event normalisation.
-  24 tests passing. Delivery and the HTTP server are not built.
-- `packages/evals` — harness, 14 cases, 15 deterministic rules, store conformance.
-  105 tests passing. Rubric judging is not implemented, and **no eval run has ever
-  reached a real model** (the one attempt had no API key).
+- `packages/feishu` — signature verification, decryption, event normalisation,
+  `post` rich-text extraction, mention and thread ids. 24 tests passing.
+- `packages/evals` — harness, 14 cases, 15 deterministic rules, store conformance,
+  and an LLM rubric judge (`EVAL_RUBRIC=on`) that skips instead of passing on
+  outage. 105 tests passing. A real-model baseline is committed at
+  `baselines/current.json`: 14/14 pass, zero guardrail failures, ~$4.84
+  (2026-11-02). Transient runs are gitignored; baselines are committed.
 - `apps/workbench` — placeholder surface. Its design is specified; only session
-  resolution and a placeholder page exist.
-- `apps/bot-gateway` — live Feishu surface; see the Main agent section below.
+  resolution and a placeholder page exist. The review UI is not built.
+- `apps/bot-gateway` — live Feishu surface with both WebSocket and HTTP
+  (`POST /events`) transports, idempotency, per-chat queue, reply fallback,
+  SQLite thread sessions, and doctor/configure/simulate/replay/telemetry/eval
+  CLIs. Recipe delivery is wired behind `RECIPE_AGENT_ENABLED` and unit-tested;
+  a real Feishu Recipe run is not yet verified end to end. See the Main agent
+  section below.
+
+See `README.md` for the feature-level description. The counts above are the
+state at the last doc update; verify with `pnpm test` before quoting them.
 
 ## Main agent (2026-10-29)
 
-- `packages/consult` — capability graph (20 nodes, 17 routes), portable knowledge
+- `packages/consult` — capability graph (20 nodes, 15 routes), portable knowledge
   bundle, BM25 retrieval, grounded answer composer, direct plays (false premises,
   conflict/authority/governance, follow-ups), optional Anthropic / OpenAI synthesis.
   58 tests.
