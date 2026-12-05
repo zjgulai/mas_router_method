@@ -140,3 +140,38 @@ deterministic `banned` and provenance checks cover the part that is mechanical.
 **Cost.** Recorded per run, never folded into the quality score. A cheaper
 recipe is not a better one, and mixing them produces a metric where you cannot tell
 which way to optimise.
+
+## Running a real-model eval (verified 2026-12-05)
+
+The harness calls a real model. `pnpm test` does not. Run it from `packages/evals`
+with the local magpie gateway at `127.0.0.1:3425`:
+
+```bash
+cd packages/evals
+export ANTHROPIC_BASE_URL=http://127.0.0.1:3425
+export ANTHROPIC_API_KEY=<magpie token>       # the short token in .env, not an Anthropic key
+export AGENT_MODEL=group/auto-hy4
+export EVAL_RUBRIC=on
+export EVAL_RUBRIC_MODEL=vod/gpt-4o
+./node_modules/.bin/tsx src/run-evals.ts --all --rubric --label my-run
+```
+
+Three constraints that are easy to miss:
+
+- The main model and the judge must be different models. `group/auto-hy4` is a
+  reasoning model and returns only a `thinking` block for short judge prompts, so
+  `parseScore` sees no JSON and the dimension becomes a skip. `vod/gpt-4o`,
+  `vod/deepseek-v4.1-flash`, and `group/auto-deepseek-v4-1-flash` return clean JSON.
+  The older `opus/claude-opus-4-8:max[1m]` id from the 2026-10 baseline is no
+  longer served by the gateway.
+- `EVAL_RUBRIC=on` alone is not enough. Pass `--rubric` to `run-evals.ts` too;
+  the flag turns on the judging pass, the env var supplies the judge credentials.
+- `pnpm` is not on this host's non-interactive PATH, and `tsx --env-file` is
+  swallowed by the shim chain. Export the variables in the shell instead of
+  relying on `.env` loading. Do not commit a generated `pnpm-lock.yaml` change
+  from the pnpm shim; it only adds `@pnpm/exe` and is unrelated to the run.
+
+A run is credible only when the rubric dimensions are actually scored. Check
+`packages/evals/runs/<latest>.json`: a `skipped` entry with `fast mode` or
+`no judge credentials` means the run did not measure what it claims. A judge
+that returns unusable output also produces a skip by design, never a pass.
