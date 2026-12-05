@@ -16,9 +16,11 @@
 - [x] `recipe-runtime.test.ts` 覆盖成功/失败/无 draft/trigger 映射
 - [x] bot-gateway typecheck + 85 测试全绿
 
-**Status:** code complete (2026-11-05); real Feishu recipe run pending
+**Status:** code complete (2026-11-05); real Feishu recipe run still needs a human to send a message
 
 - [x] `createRuntime` + `SqliteStore` + `seedBrands()` wiring
 - [x] `recipe-runtime.ts` adapter + tests
 - [x] `RECIPE_AGENT_ENABLED` config + test
-- [ ] 真实群发 TikTok 链接：10 秒 ack → 4 分钟卡片 + 全文 + draft 落库
+- [x] read-only Feishu doctor (2026-12-05): token, bot identity `ou_8c8df9040fc29b80edf1f5761b146a3e`, 3 chats, agent answer, `critical: false`
+- [x] local end-to-end branch coverage (2026-12-05, `recipe-delivery.e2e.test.ts`): TikTok URL routes to recipe, ack precedes run, interactive card + full text delivered, failure reason delivered; bot-gateway 88 tests + typecheck green
+- [ ] 真实群发 TikTok 链接：10 秒 ack → 4 分钟卡片 + 全文 + draft 落库（需要真人在飞书群发消息；本地 e2e 与 doctor 已覆盖其余每一跳）
